@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Scoreline – AI-Powered Sports Intelligence</title>
+    <meta name="description" content="Transform performance signals into clear, actionable match insights in seconds.">
+    
+    <style>
+        /* ========================================
+           CSS Variables - Sports Intelligence Theme
+           ======================================== */
+        :root {
+            --color-bg: #0f1419;
+            --color-bg-elevated: #1a1f28;
+            --color-surface: rgba(26, 31, 40, 0.85);
+            --color-border: rgba(255, 255, 255, 0.08);
+            --color-text-primary: #e8edf2;
+            --color-text-secondary: #9ca3af;
+            --color-text-muted: #6b7280;
+            
+            --color-data-green: #10b981;
+            --color-signal-blue: #3b82f6;
+            --color-alert-amber: #f59e0b;
+            --color-risk-red: #ef4444;
+            
+            --spacing-xs: 8px;
+            --spacing-sm: 12px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --spacing-2xl: 48px;
+            
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            
+            --safe-top: env(safe-area-inset-top);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+        
+        /* ========================================
+           Base Reset & Typography
+           ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--color-bg);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Subtle field grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        /* ========================================
+           Layout Container
+           ======================================== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* ========================================
+           Hero Section
+           ======================================== */
+        .hero {
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: var(--spacing-2xl) 0;
+            padding-top: calc(var(--spacing-2xl) + var(--safe-top));
+            position: relative;
+        }
+        
+        .hero-canvas-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        
+        #heroCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+        }
+        
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: var(--spacing-lg);
+            color: var(--color-data-green);
+        }
+        
+        .hero h1 {
+            font-size: clamp(28px, 7vw, 44px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .hero .subheadline {
+            font-size: 18px;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .hero-ctas {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 48px;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-data-green), #059669);
+            color: white;
+        }
+        
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-secondary {
+            background: var(--color-surface);
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-border);
+            backdrop-filter: blur(10px);
+        }
+        
+        .credibility-bullets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            justify-content: center;
+            font-size: 14px;
+            color: var(--color-text-muted);
+        }
+        
+        .credibility-bullets span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .credibility-bullets span::before {
+            content: '✓';
+            color: var(--color-data-green);
+            font-weight: 700;
+        }
+        
+        /* ========================================
+           Section Layouts
+           ======================================== */
+        section {
+            padding: var(--spacing-2xl) 0;
+            position: relative;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .section-header h2 {
+            font-size: clamp(24px, 5vw, 36px);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .section-header p {
+            font-size: 16px;
+            color: var(--color-text-secondary);
+        }
+        
+        /* ========================================
+           Glass Panel Component
+           ======================================== */
+        .glass-panel {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            backdrop-filter: blur(20px);
+        }
+        
+        /* ========================================
+           Insight Generator (Core Interactive Demo)
+           ======================================== */
+        .generator {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+        
+        .generator-controls {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+        
+        .control-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .control-input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            font-family: var(--font-sans);
+            background: var(--color-bg-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            color: var(--color-text-primary);
+            min-height: 48px;
+        }
+        
+        .control-input:focus {
+            outline: none;
+            border-color: var(--color-data-green);
+        }
+        
+        .slider-container {
+            position: relative;
+            padding-top: var(--spacing-sm);
+        }
+        
+        .slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--color-bg-elevated);
+            border-radius: 3px;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--color-data-green);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            background: var(--color-data-green);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .slider-value {
+            position: absolute;
+            top: -4px;
+            right: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--color-data-green);
+        }
+        
+        .toggle-chips {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+        
+        .chip {
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            background: var(--color-bg-elevated);
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .chip.active {
+            background: var(--color-data-green);
+            color: white;
+            border-color: var(--color-data-green);
+        }
+        
+        /* ========================================
+           Loading Stages
+           ======================================== */
+        .loading-stages {
+            display: none;
+            flex-direction: column;
+            gap: var(--spacing-md);
+            padding: var(--spacing-xl);
+            text-align: center;
+        }
+        
+        .loading-stages.active {
+            display: flex;
+        }
+        
+        .loading-stage {
+            opacity: 0.3;
+            transition: opacity 0.3s ease;
+            font-size: 15px;
+            color: var(--color-text-secondary);
+        }
+        
+        .loading-stage.active {
+            opacity: 1;
+            color: var(--color-data-green);
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--color-border);
+            border-top-color: var(--color-data-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto var(--spacing-md);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* ========================================
+           Insight Cards
+           ======================================== */
+        .insights-grid {
+            display: none;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .insights-grid.active {
+            display: flex;
+        }
+        
+        .insight-card {
+            background: var(--color-bg-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+        }
+        
+        .insight-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .insight-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-secondary);
+        }
+        
+        .insight-viz {
+            margin: var(--spacing-md) 0;
+        }
+        
+        .insight-summary {
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .accordion-toggle {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-data-green);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: var(--spacing-xs) 0;
+        }
+        
+        .accordion-content {
+            display: none;
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--color-border);
+        }
+        
+        .accordion-content.active {
+            display: block;
+        }
+        
+        .accordion-content ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+        
+        .accordion-content li {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            padding-left: var(--spacing-md);
+            position: relative;
+        }
+        
+        .accordion-content li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--color-data-green);
+        }
+        
+        /* Probability Bar */
+        .probability-bar {
+            display: flex;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .prob-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .prob-win { background: var(--color-data-green); }
+        .prob-draw { background: var(--color-signal-blue); }
+        .prob-loss { background: var(--color-text-muted); }
+        
+        .probability-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--color-text-muted);
+        }
+        
+        /* xG Outlook */
+        .xg-numbers {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .xg-item {
+            text-align: center;
+        }
+        
+        .xg-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--color-data-green);
+        }
+        
+        .xg-label {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .xg-trend {
+            height: 60px;
+            position: relative;
+        }
+        
+        /* Player Impact */
+        .player-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+        
+        .player-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-sm);
+            background: var(--color-bg);
+            border-radius: var(--radius-sm);
+        }
+        
+        .player-name {
+            font-weight: 600;
+        }
+        
+        .player-score {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-data-green);
+        }
+        
+        /* Risk Flags */
+        .risk-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+        
+        .risk-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm);
+            background: var(--color-bg);
+            border-radius: var(--radius-sm);
+        }
+        
+        .risk-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .risk-medium { background: rgba(245, 158, 11, 0.2); color: var(--color-alert-amber); }
+        .risk-high { background: rgba(239, 68, 68, 0.2); color: var(--color-risk-red); }
+        
+        .risk-text {
+            flex: 1;
+        }
+        
+        .risk-label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .risk-detail {
+            font-size: 13px;
+            color: var(--color-text-muted);
+        }
+        
+        /* ========================================
+           Actions after insights
+           ======================================== */
+        .insights-actions {
+            display: none;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-lg);
+        }
+        
+        .insights-actions.active {
+            display: flex;
+        }
+        
+        /* ========================================
+           Signal Chips Section
+           ======================================== */
+        .signals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: var(--spacing-md);
+        }
+        
+        .signal-chip {
+            background: var(--color-bg-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            text-align: center;
+        }
+        
+        .signal-icon {
+            font-size: 24px;
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .signal-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+        
+        /* ========================================
+           Lead Capture
+           ======================================== */
+        .lead-capture {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .lead-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .interest-chips {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .toast {
+            position: fixed;
+            top: calc(var(--spacing-lg) + var(--safe-top));
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--color-data-green);
+            color: white;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .toast.active {
+            opacity: 1;
+        }
+        
+        /* ========================================
+           Sticky Bottom CTA (Mobile)
+           ======================================== */
+        .sticky-cta {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--color-bg-elevated);
+            border-top: 1px solid var(--color-border);
+            padding: var(--spacing-md);
+            padding-bottom: calc(var(--spacing-md) + var(--safe-bottom));
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+        
+        .sticky-cta.visible {
+            display: block;
+        }
+        
+        /* ========================================
+           Footer
+           ======================================== */
+        footer {
+            border-top: 1px solid var(--color-border);
+            padding: var(--spacing-xl) 0;
+            padding-bottom: calc(var(--spacing-xl) + var(--safe-bottom));
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+            text-align: center;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-lg);
+            flex-wrap: wrap;
+        }
+        
+        .footer-links a {
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .footer-note {
+            font-size: 13px;
+            color: var(--color-text-muted);
+        }
+        
+        /* ========================================
+           Reduced Motion Support
+           ======================================== */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            .loading-spinner {
+                animation: none;
+                border-top-color: var(--color-data-green);
+            }
+        }
+        
+        /* ========================================
+           Responsive Adjustments
+           ======================================== */
+        @media (min-width: 640px) {
+            .hero-ctas {
+                flex-direction: row;
+                justify-content: center;
+            }
+            
+            .signals-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Toast for notifications -->
+    <div class="toast" id="toast"></div>
+    
+    <!-- ========================================
+         HERO SECTION
+         ======================================== -->
+    <section class="hero">
+        <div class="hero-canvas-wrapper">
+            <canvas id="heroCanvas"></canvas>
+        </div>
+        
+        <div class="hero-content container">
+            <div class="logo">SCORELINE</div>
+            <h1>Matchweek decisions, powered by sports intelligence.</h1>
+            <p class="subheadline">Scoreline turns performance signals into clear, actionable insights — in seconds.</p>
+            
+            <div class="hero-ctas">
+                <button class="btn btn-primary" id="primaryCTA">Generate a Match Insight</button>
+                <button class="btn btn-secondary" id="secondaryCTA">See What's Inside</button>
+            </div>
+            
+            <div class="credibility-bullets">
+                <span>Form + fixture context</span>
+                <span>Player impact signals</span>
+                <span>Risk & volatility flags</span>
+            </div>
+        </div>
+    </section>
+    
+    <!-- ========================================
+         INSIGHT GENERATOR
+         ======================================== -->
+    <section id="generator">
+        <div class="container">
+            <div class="section-header">
+                <h2>Generate Match Intelligence</h2>
+                <p>Select a fixture and get instant performance insights</p>
+            </div>
+            
+            <div class="generator glass-panel">
+                <div class="generator-controls">
+                    <div class="control-group">
+                        <label class="control-label">League</label>
+                        <select class="control-input" id="leagueSelect">
+                            <option value="premier-league">Premier League</option>
+                            <option value="la-liga">La Liga</option>
+                            <option value="serie-a">Serie A</option>
+                            <option value="bundesliga">Bundesliga</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">Team</label>
+                        <select class="control-input" id="teamSelect">
+                            <option>Select a team</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">Opponent</label>
+                        <select class="control-input" id="opponentSelect">
+                            <option>Select opponent</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">Matchweek</label>
+                        <div class="slider-container">
+                            <span class="slider-value" id="matchweekValue">20</span>
+                            <input type="range" min="1" max="38" value="20" class="slider" id="matchweekSlider">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">Audience</label>
+                        <div class="toggle-chips">
+                            <button class="chip active" data-audience="fantasy">Fantasy</button>
+                            <button class="chip" data-audience="betting">Betting</button>
+                            <button class="chip" data-audience="analyst">Analyst</button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="generateBtn">Generate Insight</button>
+                </div>
+                
+                <!-- Loading stages -->
+                <div class="loading-stages" id="loadingStages">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-stage" data-stage="1">Ingesting recent matches…</div>
+                    <div class="loading-stage" data-stage="2">Weighting opponent styles…</div>
+                    <div class="loading-stage" data-stage="3">Ranking key signals…</div>
+                </div>
+                
+                <!-- Insight cards -->
+                <div class="insights-grid" id="insightsGrid">
+                    <!-- Card 1: Win/Draw/Loss -->
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <div class="insight-title">Match Outcome Probability</div>
+                        </div>
+                        <div class="insight-viz">
+                            <div class="probability-bar">
+                                <div class="prob-segment prob-win" id="probWin" style="width: 45%">45%</div>
+                                <div class="prob-segment prob-draw" id="probDraw" style="width: 30%">30%</div>
+                                <div class="prob-segment prob-loss" id="probLoss" style="width: 25%">25%</div>
+                            </div>
+                            <div class="probability-labels">
+                                <span>Win</span>
+                                <span>Draw</span>
+                                <span>Loss</span>
+                            </div>
+                        </div>
+                        <p class="insight-summary">Strong home advantage with recent form trending upward against mid-table opposition.</p>
+                        <button class="accordion-toggle" data-card="probability">
+                            <span>Why this?</span>
+                            <span>▼</span>
+                        </button>
+                        <div class="accordion-content">
+                            <ul>
+                                <li>Won 4 of last 6 home fixtures (67% win rate)</li>
+                                <li>Opponent averaging 1.2 xG away from home</li>
+                                <li>Historical H2H favors home side (8W-3D-2L)</li>
+                                <li>Home team creating 2.1 xG per match in last 5</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 2: xG Outlook -->
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <div class="insight-title">Expected Goals Outlook</div>
+                        </div>
+                        <div class="insight-viz">
+                            <div class="xg-numbers">
+                                <div class="xg-item">
+                                    <div class="xg-value" id="xgFor">1.8</div>
+                                    <div class="xg-label">xG For</div>
+                                </div>
+                                <div class="xg-item">
+                                    <div class="xg-value" id="xgAgainst">1.2</div>
+                                    <div class="xg-label">xG Against</div>
+                                </div>
+                            </div>
+                            <canvas id="xgTrend" class="xg-trend"></canvas>
+                        </div>
+                        <p class="insight-summary">Attacking metrics trending up while defensive solidity maintained against similar opposition.</p>
+                        <button class="accordion-toggle" data-card="xg">
+                            <span>Why this?</span>
+                            <span>▼</span>
+                        </button>
+                        <div class="accordion-content">
+                            <ul>
+                                <li>Shot quality improving (0.13 xG per shot, up from 0.09)</li>
+                                <li>Opponent concedes 1.4 xG per away match</li>
+                                <li>Set-piece threat: 0.3 xG per match from corners</li>
+                                <li>Defensive pressure metrics in top quartile</li>
+                                <li>Transition defense limits counter-attack xG to 0.4</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 3: Key Player Impact -->
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <div class="insight-title">Key Player Impact</div>
+                        </div>
+                        <div class="insight-viz">
+                            <div class="player-list">
+                                <div class="player-item">
+                                    <div>
+                                        <div class="player-name" id="player1Name">M. Salah</div>
+                                        <div style="font-size: 12px; color: var(--color-text-muted);">Attacking threat</div>
+                                    </div>
+                                    <div class="player-score" id="player1Score">8.4</div>
+                                </div>
+                                <div class="player-item">
+                                    <div>
+                                        <div class="player-name" id="player2Name">V. van Dijk</div>
+                                        <div style="font-size: 12px; color: var(--color-text-muted);">Defensive anchor</div>
+                                    </div>
+                                    <div class="player-score" id="player2Score">7.9</div>
+                                </div>
+                                <div class="player-item">
+                                    <div>
+                                        <div class="player-name" id="player3Name">A. Mac Allister</div>
+                                        <div style="font-size: 12px; color: var(--color-text-muted);">Midfield control</div>
+                                    </div>
+                                    <div class="player-score" id="player3Score">7.6</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="insight-summary">Top performers showing consistent form with high minutes and involvement in key actions.</p>
+                        <button class="accordion-toggle" data-card="players">
+                            <span>Why this?</span>
+                            <span>▼</span>
+                        </button>
+                        <div class="accordion-content">
+                            <ul>
+                                <li>Salah: 0.8 xG + 0.4 xA per 90, 4 goals in last 5</li>
+                                <li>Van Dijk: 85% aerial duel success, 0.2 xG conceded when on pitch</li>
+                                <li>Mac Allister: 88% pass completion, 2.3 progressive passes per match</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 4: Risk Flags -->
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <div class="insight-title">Risk Flags</div>
+                        </div>
+                        <div class="insight-viz">
+                            <div class="risk-list">
+                                <div class="risk-item">
+                                    <div class="risk-icon risk-medium">⚠</div>
+                                    <div class="risk-text">
+                                        <div class="risk-label">Rotation Risk</div>
+                                        <div class="risk-detail">Midweek fixture 72h prior</div>
+                                    </div>
+                                </div>
+                                <div class="risk-item">
+                                    <div class="risk-icon risk-medium">⚠</div>
+                                    <div class="risk-text">
+                                        <div class="risk-label">Defensive Volatility</div>
+                                        <div class="risk-detail">Conceded 2+ in 3 of last 7</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="insight-summary">Moderate risk factors present; monitor team news 24h before kickoff.</p>
+                        <button class="accordion-toggle" data-card="risk">
+                            <span>Why this?</span>
+                            <span>▼</span>
+                        </button>
+                        <div class="accordion-content">
+                            <ul>
+                                <li>3 starters played 90+ minutes in midweek match</li>
+                                <li>Manager history: rotates 2-3 players after European fixtures</li>
+                                <li>Clean sheet in only 4 of last 10 matches</li>
+                                <li>Opponent averages 1.8 goals in away fixtures vs top-6</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions after insights -->
+                <div class="insights-actions" id="insightsActions">
+                    <button class="btn btn-secondary" id="shareInsightBtn">Share This Insight</button>
+                    <button class="btn btn-secondary" id="tryAnotherBtn">Try Another Matchup</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- ========================================
+         WHAT SCORELINE TRACKS
+         ======================================== -->
+    <section id="signals">
+        <div class="container">
+            <div class="section-header">
+                <h2>What Scoreline Tracks</h2>
+                <p>Multi-dimensional performance signals that matter</p>
+            </div>
+            
+            <div class="signals-grid">
+                <div class="signal-chip">
+                    <div class="signal-icon">⚽</div>
+                    <div class="signal-label">Shot Quality</div>
+                </div>
+                <div class="signal-chip">
+                    <div class="signal-icon">🎯</div>
+                    <div class="signal-label">Chance Creation</div>
+                </div>
+                <div class="signal-chip">
+                    <div class="signal-icon">🚀</div>
+                    <div class="signal-label">Set-Piece Threat</div>
+                </div>
+                <div class="signal-chip">
+                    <div class="signal-icon">🛡️</div>
+                    <div class="signal-label">Press Resistance</div>
+                </div>
+                <div class="signal-chip">
+                    <div class="signal-icon">⚡</div>
+                    <div class="signal-label">Transition Defense</div>
+                </div>
+                <div class="signal-chip">
+                    <div class="signal-icon">⏱️</div>
+                    <div class="signal-label">Minutes / Fatigue</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- ========================================
+         LEAD CAPTURE
+         ======================================== -->
+    <section id="leadCapture">
+        <div class="container">
+            <div class="section-header">
+                <h2>Get Weekly Match Intelligence</h2>
+                <p>Pre-match insights delivered to your inbox</p>
+            </div>
+            
+            <div class="lead-capture glass-panel">
+                <form class="lead-form" id="leadForm">
+                    <input 
+                        type="email" 
+                        class="control-input" 
+                        placeholder="your@email.com" 
+                        id="emailInput"
+                        required
+                    >
+                    
+                    <div class="control-group">
+                        <label class="control-label">I'm interested in</label>
+                        <div class="interest-chips">
+                            <button type="button" class="chip active" data-interest="fantasy">Fantasy</button>
+                            <button type="button" class="chip" data-interest="betting">Betting</button>
+                            <button type="button" class="chip" data-interest="analyst">Team Analysis</button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Get Weekly Insights</button>
+                </form>
+            </div>
+        </div>
+    </section>
+    
+    <!-- ========================================
+         FOOTER
+         ======================================== -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-links">
+                    <a href="#privacy">Privacy</a>
+                    <a href="#terms">Terms</a>
+                    <a href="#contact">Contact</a>
+                </div>
+                <div class="footer-note">
+                    Demo concept built for growth experimentation.
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Sticky Bottom CTA (Mobile) -->
+    <div class="sticky-cta" id="stickyCTA">
+        <button class="btn btn-primary" style="width: 100%;" id="stickyGenerateBtn">Generate Match Insight</button>
+    </div>
+    
+    <!-- ========================================
+         SCRIPTS: Three.js + App Logic
+         ======================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+    
+    <script>
+        // ========================================
+        // ANALYTICS & TRACKING
+        // ========================================
+        window.__events = [];
+        
+        function track(event, props = {}) {
+            const payload = {
+                event,
+                timestamp: new Date().toISOString(),
+                ...props
+            };
+            console.log('[TRACK]', payload);
+            window.__events.push(payload);
+        }
+        
+        // Parse UTM parameters
+        function getUTMParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                utm_source: params.get('utm_source') || null,
+                utm_medium: params.get('utm_medium') || null,
+                utm_campaign: params.get('utm_campaign') || null,
+                utm_content: params.get('utm_content') || null
+            };
+        }
+        
+        const utmParams = getUTMParams();
+        
+        // Track page view
+        track('page_view', utmParams);
+        
+        // ========================================
+        // THREE.JS RADAR SCENE
+        // ========================================
+        let scene, camera, renderer, radarGroup, particles, sweepLine;
+        let animationId;
+        let sweepAngle = 0;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        
+        function initRadar() {
+            const canvas = document.getElementById('heroCanvas');
+            const width = canvas.parentElement.offsetWidth;
+            const height = canvas.parentElement.offsetHeight;
+            
+            // Scene setup
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
+            camera.position.z = 15;
+            
+            renderer = new THREE.WebGLRenderer({ 
+                canvas, 
+                alpha: true, 
+                antialias: true 
+            });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            
+            radarGroup = new THREE.Group();
+            scene.add(radarGroup);
+            
+            // Create radar circles
+            const circleGeometry = new THREE.RingGeometry(3, 3.05, 64);
+            const circleMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x10b981, 
+                transparent: true, 
+                opacity: 0.2,
+                side: THREE.DoubleSide
+            });
+            
+            for (let i = 1; i <= 3; i++) {
+                const circle = new THREE.Mesh(circleGeometry, circleMaterial);
+                circle.scale.set(i * 0.7, i * 0.7, 1);
+                radarGroup.add(circle);
+            }
+            
+            // Create mini pitch outline
+            const pitchGeometry = new THREE.BufferGeometry();
+            const pitchVertices = new Float32Array([
+                -2, -3, 0,  2, -3, 0,
+                2, -3, 0,  2, 3, 0,
+                2, 3, 0,  -2, 3, 0,
+                -2, 3, 0,  -2, -3, 0,
+                -2, 0, 0,  2, 0, 0
+            ]);
+            pitchGeometry.setAttribute('position', new THREE.BufferAttribute(pitchVertices, 3));
+            const pitchMaterial = new THREE.LineBasicMaterial({ 
+                color: 0x3b82f6, 
+                transparent: true, 
+                opacity: 0.15 
+            });
+            const pitchLines = new THREE.LineSegments(pitchGeometry, pitchMaterial);
+            radarGroup.add(pitchLines);
+            
+            // Create particles (match events)
+            const particleCount = 1500;
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+            
+            for (let i = 0; i < particleCount; i++) {
+                const radius = Math.random() * 6;
+                const angle = Math.random() * Math.PI * 2;
+                
+                positions[i * 3] = Math.cos(angle) * radius;
+                positions[i * 3 + 1] = Math.sin(angle) * radius;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 2;
+                
+                const colorChoice = Math.random();
+                if (colorChoice < 0.5) {
+                    colors[i * 3] = 0x10 / 255;
+                    colors[i * 3 + 1] = 0xb9 / 255;
+                    colors[i * 3 + 2] = 0x81 / 255;
+                } else {
+                    colors[i * 3] = 0x3b / 255;
+                    colors[i * 3 + 1] = 0x82 / 255;
+                    colors[i * 3 + 2] = 0xf6 / 255;
+                }
+            }
+            
+            const particleGeometry = new THREE.BufferGeometry();
+            particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            particleGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            
+            const particleMaterial = new THREE.PointsMaterial({
+                size: 0.08,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.6
+            });
+            
+            particles = new THREE.Points(particleGeometry, particleMaterial);
+            radarGroup.add(particles);
+            
+            // Create sweep line
+            const sweepGeometry = new THREE.BufferGeometry();
+            const sweepVertices = new Float32Array([
+                0, 0, 0,
+                0, 7, 0
+            ]);
+            sweepGeometry.setAttribute('position', new THREE.BufferAttribute(sweepVertices, 3));
+            const sweepMaterial = new THREE.LineBasicMaterial({ 
+                color: 0x10b981, 
+                transparent: true, 
+                opacity: 0.4 
+            });
+            sweepLine = new THREE.Line(sweepGeometry, sweepMaterial);
+            radarGroup.add(sweepLine);
+            
+            // Start animation
+            if (!reducedMotion) {
+                animate();
+            } else {
+                renderer.render(scene, camera);
+            }
+        }
+        
+        function animate() {
+            animationId = requestAnimationFrame(animate);
+            
+            if (document.hidden) return;
+            
+            sweepAngle += 0.01;
+            sweepLine.rotation.z = sweepAngle;
+            
+            radarGroup.rotation.z += 0.001;
+            
+            renderer.render(scene, camera);
+        }
+        
+        function pingRadar() {
+            if (reducedMotion) {
+                // Simple opacity pulse
+                const originalOpacity = particles.material.opacity;
+                particles.material.opacity = 1;
+                setTimeout(() => {
+                    particles.material.opacity = originalOpacity;
+                }, 200);
+                renderer.render(scene, camera);
+            } else {
+                // Highlight a few particles
+                const positions = particles.geometry.attributes.position.array;
+                for (let i = 0; i < 100; i++) {
+                    const idx = Math.floor(Math.random() * (positions.length / 3));
+                    positions[idx * 3 + 2] += 0.5;
+                }
+                particles.geometry.attributes.position.needsUpdate = true;
+                
+                setTimeout(() => {
+                    for (let i = 0; i < positions.length; i += 3) {
+                        if (positions[i + 2] > 1) {
+                            positions[i + 2] -= 0.5;
+                        }
+                    }
+                    particles.geometry.attributes.position.needsUpdate = true;
+                }, 1000);
+            }
+        }
+        
+        // Handle visibility change
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && animationId) {
+                cancelAnimationFrame(animationId);
+            } else if (!document.hidden && !reducedMotion) {
+                animate();
+            }
+        });
+        
+        // Handle resize
+        window.addEventListener('resize', () => {
+            if (!renderer) return;
+            const canvas = document.getElementById('heroCanvas');
+            const width = canvas.parentElement.offsetWidth;
+            const height = canvas.parentElement.offsetHeight;
+            
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        });
+        
+        // Initialize when DOM ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initRadar);
+        } else {
+            initRadar();
+        }
+        
+        // ========================================
+        // TEAM DATA BY LEAGUE
+        // ========================================
+        const leagueTeams = {
+            'premier-league': [
+                'Arsenal', 'Aston Villa', 'Bournemouth', 'Brentford', 'Brighton',
+                'Chelsea', 'Crystal Palace', 'Everton', 'Fulham', 'Liverpool',
+                'Luton Town', 'Manchester City', 'Manchester United', 'Newcastle',
+                'Nottingham Forest', 'Sheffield United', 'Tottenham', 'West Ham',
+                'Wolves', 'Burnley'
+            ],
+            'la-liga': [
+                'Athletic Bilbao', 'Atletico Madrid', 'Barcelona', 'Celta Vigo',
+                'Getafe', 'Girona', 'Granada', 'Las Palmas', 'Mallorca',
+                'Osasuna', 'Rayo Vallecano', 'Real Betis', 'Real Madrid',
+                'Real Sociedad', 'Sevilla', 'Valencia', 'Villarreal', 'Almeria',
+                'Cadiz', 'Alaves'
+            ],
+            'serie-a': [
+                'AC Milan', 'Atalanta', 'Bologna', 'Cagliari', 'Empoli',
+                'Fiorentina', 'Frosinone', 'Genoa', 'Inter Milan', 'Juventus',
+                'Lazio', 'Lecce', 'Monza', 'Napoli', 'Roma', 'Salernitana',
+                'Sassuolo', 'Torino', 'Udinese', 'Verona'
+            ],
+            'bundesliga': [
+                'Augsburg', 'Bayern Munich', 'Bayer Leverkusen', 'Bochum',
+                'Borussia Dortmund', 'Borussia Monchengladbach', 'Darmstadt',
+                'Eintracht Frankfurt', 'Freiburg', 'Heidenheim', 'Hoffenheim',
+                'Koln', 'RB Leipzig', 'Mainz', 'Union Berlin', 'Stuttgart',
+                'Werder Bremen', 'Wolfsburg'
+            ]
+        };
+        
+        // ========================================
+        // UI INTERACTIONS
+        // ========================================
+        
+        // CTAs
+        document.getElementById('primaryCTA').addEventListener('click', () => {
+            track('cta_click', { type: 'primary', ...utmParams });
+            document.getElementById('generator').scrollIntoView({ behavior: 'smooth' });
+            pingRadar();
+        });
+        
+        document.getElementById('secondaryCTA').addEventListener('click', () => {
+            track('cta_click', { type: 'secondary', ...utmParams });
+            document.getElementById('signals').scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        document.getElementById('stickyGenerateBtn').addEventListener('click', () => {
+            track('cta_click', { type: 'sticky', ...utmParams });
+            document.getElementById('generator').scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        // Sticky CTA visibility
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                const stickyCTA = document.getElementById('stickyCTA');
+                if (!entry.isIntersecting) {
+                    stickyCTA.classList.add('visible');
+                } else {
+                    stickyCTA.classList.remove('visible');
+                }
+            },
+            { threshold: 0.1 }
+        );
+        observer.observe(document.getElementById('generator'));
+        
+        // League/team dropdowns
+        const leagueSelect = document.getElementById('leagueSelect');
+        const teamSelect = document.getElementById('teamSelect');
+        const opponentSelect = document.getElementById('opponentSelect');
+        
+        function populateTeams(league) {
+            const teams = leagueTeams[league] || [];
+            teamSelect.innerHTML = '<option>Select a team</option>';
+            opponentSelect.innerHTML = '<option>Select opponent</option>';
+            
+            teams.forEach(team => {
+                const option1 = document.createElement('option');
+                option1.value = team;
+                option1.textContent = team;
+                teamSelect.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = team;
+                option2.textContent = team;
+                opponentSelect.appendChild(option2);
+            });
+        }
+        
+        leagueSelect.addEventListener('change', (e) => {
+            populateTeams(e.target.value);
+        });
+        
+        // Initialize with first league
+        populateTeams(leagueSelect.value);
+        
+        // Matchweek slider
+        const matchweekSlider = document.getElementById('matchweekSlider');
+        const matchweekValue = document.getElementById('matchweekValue');
+        
+        matchweekSlider.addEventListener('input', (e) => {
+            matchweekValue.textContent = e.target.value;
+        });
+        
+        // Audience chips
+        document.querySelectorAll('[data-audience]').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('[data-audience]').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+            });
+        });
+        
+        // Generate insight
+        document.getElementById('generateBtn').addEventListener('click', generateInsight);
+        
+        function generateInsight() {
+            const league = leagueSelect.value;
+            const team = teamSelect.value;
+            const opponent = opponentSelect.value;
+            const matchweek = matchweekSlider.value;
+            const audience = document.querySelector('[data-audience].active').dataset.audience;
+            
+            if (team === 'Select a team' || opponent === 'Select opponent') {
+                showToast('Please select both team and opponent');
+                return;
+            }
+            
+            track('generator_start', { league, team, opponent, matchweek, audience, ...utmParams });
+            
+            // Hide previous results
+            document.getElementById('insightsGrid').classList.remove('active');
+            document.getElementById('insightsActions').classList.remove('active');
+            
+            // Show loading
+            const loadingStages = document.getElementById('loadingStages');
+            loadingStages.classList.add('active');
+            
+            const stages = loadingStages.querySelectorAll('.loading-stage');
+            stages.forEach(s => s.classList.remove('active'));
+            
+            // Staged loading
+            setTimeout(() => {
+                stages[0].classList.add('active');
+            }, 100);
+            
+            setTimeout(() => {
+                stages[0].classList.remove('active');
+                stages[1].classList.add('active');
+            }, 700);
+            
+            setTimeout(() => {
+                stages[1].classList.remove('active');
+                stages[2].classList.add('active');
+            }, 1300);
+            
+            setTimeout(() => {
+                loadingStages.classList.remove('active');
+                showInsights(team, opponent);
+                track('generator_complete', { league, team, opponent, matchweek, audience, ...utmParams });
+                pingRadar();
+            }, 1900);
+        }
+        
+        function showInsights(team, opponent) {
+            // Generate believable random data
+            const winProb = 35 + Math.floor(Math.random() * 30);
+            const drawProb = 20 + Math.floor(Math.random() * 20);
+            const lossProb = 100 - winProb - drawProb;
+            
+            document.getElementById('probWin').style.width = winProb + '%';
+            document.getElementById('probWin').textContent = winProb + '%';
+            document.getElementById('probDraw').style.width = drawProb + '%';
+            document.getElementById('probDraw').textContent = drawProb + '%';
+            document.getElementById('probLoss').style.width = lossProb + '%';
+            document.getElementById('probLoss').textContent = lossProb + '%';
+            
+            const xgFor = (1.2 + Math.random() * 1.2).toFixed(1);
+            const xgAgainst = (0.8 + Math.random() * 1.0).toFixed(1);
+            document.getElementById('xgFor').textContent = xgFor;
+            document.getElementById('xgAgainst').textContent = xgAgainst;
+            
+            // Draw xG trend
+            drawXGTrend();
+            
+            document.getElementById('insightsGrid').classList.add('active');
+            document.getElementById('insightsActions').classList.add('active');
+            
+            // Scroll to insights
+            setTimeout(() => {
+                document.getElementById('insightsGrid').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+        
+        function drawXGTrend() {
+            const canvas = document.getElementById('xgTrend');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.parentElement.offsetWidth;
+            const height = 60;
+            
+            canvas.width = width;
+            canvas.height = height;
+            
+            const points = 10;
+            const data = [];
+            for (let i = 0; i < points; i++) {
+                data.push(0.8 + Math.random() * 1.5);
+            }
+            
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            data.forEach((value, i) => {
+                const x = (i / (points - 1)) * width;
+                const y = height - ((value / 2.5) * height);
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.stroke();
+        }
+        
+        // Accordion toggles
+        document.querySelectorAll('.accordion-toggle').forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                const card = toggle.dataset.card;
+                const content = toggle.nextElementSibling;
+                const isActive = content.classList.contains('active');
+                
+                // Close all accordions
+                document.querySelectorAll('.accordion-content').forEach(acc => {
+                    acc.classList.remove('active');
+                });
+                
+                if (!isActive) {
+                    content.classList.add('active');
+                    track('insight_expand', { card, ...utmParams });
+                }
+            });
+        });
+        
+        // Share insight
+        document.getElementById('shareInsightBtn').addEventListener('click', async () => {
+            const team = teamSelect.value;
+            const opponent = opponentSelect.value;
+            const matchweek = matchweekSlider.value;
+            const xgFor = document.getElementById('xgFor').textContent;
+            const winProb = document.getElementById('probWin').textContent;
+            
+            const text = `${team} vs ${opponent} (MW${matchweek})\nWin probability: ${winProb}\nxG outlook: ${xgFor}\n\nPowered by Scoreline`;
+            
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Insight copied to clipboard!');
+            } catch (err) {
+                showToast('Could not copy to clipboard');
+            }
+        });
+        
+        // Try another
+        document.getElementById('tryAnotherBtn').addEventListener('click', () => {
+            document.getElementById('insightsGrid').classList.remove('active');
+            document.getElementById('insightsActions').classList.remove('active');
+            document.getElementById('generator').scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        // Lead capture
+        document.querySelectorAll('[data-interest]').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('[data-interest]').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+            });
+        });
+        
+        document.getElementById('leadForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('emailInput').value;
+            const interest = document.querySelector('[data-interest].active').dataset.interest;
+            
+            // Extract domain only
+            const domain = email.split('@')[1];
+            
+            track('lead_submit', { domain, interest, ...utmParams });
+            
+            showToast('Success! Check your inbox for the first insight.');
+            
+            // Reset form
+            e.target.reset();
+        });
+        
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('active');
+            
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
